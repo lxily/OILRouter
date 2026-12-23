@@ -1,0 +1,20 @@
+workers: 3
+facility:
+  reserve_fraction: 0.5
+  shortlist_factor: 2.0
+  text_floor: 0.25
+  capability_weight: 0.30
+  protect_below: 0.40
+  underserved_weight: 1.75
+  quality_bandwidth: 0.10
+  cost_bandwidth: 0.70
+  bill_scale: 0.001
+  profile_ridge: 12.0
+  crossfit: 3
+  transfer_strength: 0.08
+search:
+  floors_pp: [-0.5, -0.25, 0, 0.25, 0.5, 1]
+  diagnostic_floors_pp: [-0.25, 0.25, 0.5]
+  repeats: 5
+  local_batches: 3
+  cycles: 4

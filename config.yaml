@@ -1,0 +1,14 @@
+# All quality units below are fractions, not percentages.
+clusters: [32, 64, 128]
+margins: [0.0, 0.005, 0.01]
+# Only consider this second grid for a seed if no primary policy meets its OOF reference.
+fallback_margins: [0.015, 0.02, 0.025, 0.03, 0.035, 0.04]
+penalties: [0.0, 0.01, 0.05, 0.2]
+ridge_alpha: 10.0
+outer_folds: 5
+inner_folds: 4
+kmeans_n_init: 10
+time_limit: 60
+encode_batch: 64
+encoder_threads: 6
+workers: 3

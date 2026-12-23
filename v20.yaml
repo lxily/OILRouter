@@ -1,0 +1,22 @@
+workers: 5
+search:
+  prices: [0.0, 0.035, 0.055, 0.075, 0.085, 0.10, 0.115, 0.135, 0.155, 0.18, 0.22, 0.30]
+  # Each profile specifies a loss budget in score units, a changed mass and a downside scale.
+  profiles:
+    steady: [0.00010, 0.010, 0.032]
+    middle: [0.00025, 0.015, 0.047]
+    push: [0.00050, 0.021, 0.061]
+    wide: [0.00080, 0.027, 0.076]
+  width: 12
+  max_depth: 5
+  patience: 2
+  shortlist: 100
+  target_pct: 2
+  bridge: 0.025
+  risk_penalty: 0.12
+  risk_prior: 32.0
+  mix: 0.30
+  generations: 3
+  elites: 14
+  offspring: 600
+  max_moves: 6
