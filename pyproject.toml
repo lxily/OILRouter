@@ -1,7 +1,7 @@
 [project]
 name = "granopt-router"
 version = "0.1.0"
-description = "Cluster-level and per-query model routing under a macro quality constraint"
+description = "OILRouter for the LLMRouterBench Performance-Cost track"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "numpy>=2.1,<3",
