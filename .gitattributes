@@ -1,8 +1,3 @@
-# Preserve the exact bytes used to hash the frozen training and routing sources.
-*.py -text
-*.toml -text
-*.lock -text
-*.yaml -text
-*.md text eol=lf
+# Stable source hashes across platforms.
+* text=auto eol=lf
 *.zip binary
-SHA256SUMS text eol=lf

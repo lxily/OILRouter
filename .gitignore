@@ -3,9 +3,10 @@
 /artifacts/
 /dist/
 /results/
+/issue.md
+/submission.zip
+/SHA256SUMS
 __pycache__/
 *.py[cod]
-.pytest_cache/
 .ruff_cache/
 .env*
-/issue.md
