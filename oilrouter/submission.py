@@ -67,33 +67,54 @@ def generate(state, seed, audit):
 
     router = Router(seed, state)
     query, prompts, joins, offsets, split = inputs(state, seed)
-    groups, plans = router.predict(query)
+    batch, plans = router.predict(query)
+    groups = batch.group
     collision = set(map(tuple, split["collisions"]))
     seen = set()
     with (RESPONSES / str(seed) / "replay.bin").open("rb") as cache:
+
+        def reply(i, j):
+            start, length = map(int, offsets[i, j])
+            if min(start, length) < 0:
+                raise ValueError("Ineligible response requested")
+            cache.seek(start)
+            return cache.read(length).decode("utf-8")
+
+        block_size = 256
         for i, (task, part, index) in enumerate(joins):
+            pos = i % block_size
+            if not pos:
+                block = slice(i, i + block_size)
+                dynamic = router.search_block(
+                    batch.take(block), prompts[block], lambda row, j: reply(block.start + row, j)
+                )
 
             def fetch(j):
-                start, length = map(int, offsets[i, j])
-                if min(start, length) < 0:
-                    raise ValueError("Ineligible response requested")
-                cache.seek(start)
-                return cache.read(length).decode("utf-8")
+                return reply(i, j)
 
             allowed = query.available[i]
             row = [p.row(i) for p in plans]
-            routes = router.replay(groups[i], row, prompts[i], allowed, fetch, router.names)
+            routes = router.replay(
+                groups[i], row, prompts[i], allowed, fetch, router.names, dynamic, pos
+            )
             ambiguous = (task, part, index) in collision
             standalone = None
             if audit and i % 127 == 0:
                 single, alone = router.predict(query.take(np.array([i])))
-                if single[0] != groups[i]:
+                if single.group[0] != groups[i]:
                     raise ValueError("Batch-dependent assignment")
                 for p, arrays in zip(alone, row, strict=True):
                     for a, b in zip(p.row(0), arrays, strict=True):
                         np.testing.assert_allclose(a, b, rtol=2.0e-5, atol=1.0e-6)
                 standalone = router.replay(
-                    single[0], [p.row(0) for p in alone], prompts[i], allowed, fetch, router.names
+                    single.group[0],
+                    [p.row(0) for p in alone],
+                    prompts[i],
+                    allowed,
+                    fetch,
+                    router.names,
+                    router.search_block(single, [prompts[i]], lambda r, j: fetch(j)),
+                    0,
                 )
             for k, (name, (answer, calls)) in enumerate(zip(router.names, routes, strict=True)):
                 if answer not in calls or not all(allowed[j] for j in calls):
@@ -101,8 +122,8 @@ def generate(state, seed, audit):
                 if standalone is not None and next(standalone) != (answer, calls):
                     raise ValueError("Batch size changed the paid trace")
                 if audit and (ambiguous or (i % 127 == 0 and k % 41 == 0)):
-                    independent = router.replay(groups[i], row, prompts[i], allowed, fetch, [name])
-                    if next(independent) != (answer, calls):
+                    isolated = batch.take(slice(i, i + 1))
+                    if router.execute(isolated, prompts[i], fetch, name) != (answer, calls):
                         raise ValueError("Standalone replay differs")
                 if ambiguous:
                     key = task, part, index, answer, name

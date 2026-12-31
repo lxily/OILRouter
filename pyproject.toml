@@ -1,6 +1,6 @@
 [project]
 name = "oilrouter"
-version = "36.0.1"
+version = "40.0.0"
 readme = "README.md"
 description = "OILRouter for the LLMRouterBench Performance-Cost track"
 requires-python = ">=3.12,<3.13"

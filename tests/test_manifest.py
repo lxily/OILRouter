@@ -10,7 +10,7 @@ from oilrouter.storage import ROOT
 
 class ReleaseTests(unittest.TestCase):
     def test_complete_source_inventory(self):
-        expected = {"README.md", "pyproject.toml", "uv.lock", "config.yaml"}
+        expected = {"README.md", "pyproject.toml", "uv.lock", "config.yaml", "frontier.yaml"}
         for directory in ("oilrouter", "tests"):
             expected.update(
                 p.relative_to(ROOT).as_posix() for p in (ROOT / directory).rglob("*.py")

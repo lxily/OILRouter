@@ -1,0 +1,95 @@
+# Cost penalty per unit of expected quality. Larger prices favor lower cost.
+# Also evaluates price zero and a single minimum-cost endpoint.
+grid: {log2_min: -9, log2_max: 3, per_octave: 10}
+
+# All profiles share one predictor, one reservation rule and one stopping rule.
+profiles:
+  single:     {calls: 1, caution: 1}
+  cascade:    {calls: 3, caution: 2}
+  consensus:  {calls: 4, caution: 1, agreement: 1}
+  deep:       {calls: 8, caution: 0, agreement: 1}
+
+# Learn local profile and price adjustments from paired out-of-fold differences.
+adaptive: {anchor: consensus, shift_octaves: 0.5, uncertainty: 1.0}
+
+# opening multiplies only the initial price. feedback changes the remaining offers.
+# guard stops when predicted continuation utility falls below this margin.
+# stride spaces the positive log prices. Both endpoints are always included.
+search:
+  switch:  {calls: 4, caution: 0.5, agreement: 1, calibration: 0.5, feedback: 1, opening: 0.625}
+  focus:   {calls: 4, caution: 1, agreement: 1, calibration: 0.5, feedback: 1, opening: 0.5}
+  guarded: {calls: 8, caution: 0, agreement: 1, guard: 0, stride: 5}
+  jury:    {calls: 8, caution: 0, agreement: 1, rerank: true, stride: 5}
+
+  # Model-specific estimates of first-call advantage, corrections and follow-up prices.
+  match:
+    <<: &match
+      calls: 4
+      caution: 0.75
+      agreement: 1
+      calibration: 0.5
+      feedback: 1
+      opening: 0.625
+      match: 0.35
+      rescue: 0.35
+      reprice: 0.5
+      prices: {log2_min: -3, log2_max: 1, per_octave: 20}
+    refine: {log2_min: -2, log2_max: -1, per_octave: 60}
+  broad:
+    <<: *match
+    calls: 6
+  relay:
+    <<: *match
+    caution: 0.5
+    match: 0
+    rescue: 0.5
+    prices: {log2_min: -6, log2_max: 0, per_octave: 10}
+    refine: {log2_min: -2, log2_max: -1, per_octave: 80}
+  reach:
+    <<: *match
+    calls: 8
+    caution: 0.5
+    feedback: 0.5
+    match: 0.25
+    rescue: 0.25
+    rerank: true
+    prices: {log2_min: -11, log2_max: -5, per_octave: 5}
+
+  # Price the next call against the confidence of the best purchased answer.
+  lean: &lean
+    <<: *match
+    hold: 0.50
+    prices: {log2_min: -3, log2_max: -1, per_octave: 30}
+  relative:
+    <<: *lean
+    hold: 0.25
+    relative: 0.20
+  probe:
+    <<: *lean
+    opening: 0.75
+    calls: 5
+  steady: &steady
+    <<: *lean
+    caution: 0.5
+    match: 0
+    rescue: 0.25
+    confidence: 1.15
+    agreement: 1.15
+    hold: 0.15
+  thrift:
+    <<: *steady
+    opening: 0.575
+    rescue: 0.15
+    hold: 0
+    relative: 0.20
+
+# Larger weights give cost more priority. The selector uses only training outcomes.
+preferences:
+  economy: 0.60
+  balanced: 0.40
+  quality: 0.20
+  control: {weight: 0.40, matching: false}
+  paired:  {weight: 0.40, matching: true}
+
+# Minimize training USD at parity with GPT-5. Margins are paired standard errors.
+parity: {parity: 0, buffer: 0.5, reserve: 1, strict: 1.5, conservative: 2}

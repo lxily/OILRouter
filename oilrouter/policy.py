@@ -27,13 +27,13 @@ def inverse(cost, sample):
     return (sums[k - 1] - n * cost) / k
 
 
-def reservation_order(prices, q, c, valid, groups, distributions, depth):
-    """Search order is fixed before observing replies. Only the stopping time adapts."""
+def reservations(prices, q, c, valid, groups, distributions):
+    """Per-model reservation scores before the first call."""
     # The optional pure-cost endpoint is always last.
     mixed = len(prices) - int(prices[-1] is None)
     rates = np.asarray(prices[:mixed])
     n, m = q.shape
-    if not valid.any(1).all() or not 1 <= depth <= m or not np.isfinite(c).all() or (c < 0).any():
+    if not valid.any(1).all() or not np.isfinite(c).all() or (c < 0).any():
         raise ValueError("Invalid pool or prices")
     value = np.full((len(prices), n, m), -np.inf)
     for g in np.unique(groups):
@@ -44,6 +44,14 @@ def reservation_order(prices, q, c, valid, groups, distributions, depth):
     if prices[-1] is None:
         cheapest = np.where(valid, c, np.inf).argmin(1)
         value[-1, np.arange(n), cheapest] = 0.0
+    return value
+
+
+def reservation_order(prices, q, c, valid, groups, distributions, depth):
+    """Static policies commit to an order and adapt only the stopping time."""
+    if not 1 <= depth <= q.shape[1]:
+        raise ValueError("Invalid depth")
+    value = reservations(prices, q, c, valid, groups, distributions)
     ids = np.argsort(-value, axis=2, kind="stable")[:, :, :depth].astype(np.int16)
     thresholds = np.take_along_axis(value, ids, axis=2)
     return ids, thresholds

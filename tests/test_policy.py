@@ -29,6 +29,12 @@ class FrontierTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 compromise([1.0, 2.0], [1.0, 2.0], w)
 
+    def test_matched_frontier_uses_the_control_scale(self):
+        q, c = [6, 7, 8], [10, 20, 40]
+        self.assertEqual(compromise(q, c, 0.5), 1)
+        self.assertEqual(compromise(q, c, 0.5, reference=([0, 10], [0, 100])), 0)
+        self.assertEqual(compromise(q, c, 0.5, reference=([0], [0])), 1)
+
     def test_reservation_prices_match_empirical_gain(self):
         sample = np.array([-0.5, -0.25, 0.1, 0.1, 0.35])
         cost = np.array([0.0, 0.02, 0.12, 0.5, 1.5])

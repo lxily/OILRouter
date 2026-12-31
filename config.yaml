@@ -1,20 +1,8 @@
-# Cost penalty per unit of expected quality. Larger prices favor lower cost.
-# Also evaluates price zero and a single minimum-cost endpoint.
-grid: {log2_min: -9, log2_max: 3, per_octave: 10}
+# Fitted separately per seed. No price, margin or router weights to specify.
+default: auto
+learned:
+  trials: 31   # Training search effort
+  points: 85   # Optional curve samples. Use zero to keep only auto and robust in this family.
 
-# All profiles share one predictor, one reservation rule and one stopping rule.
-profiles:
-  single:     {calls: 1, caution: 1}
-  cascade:    {calls: 3, caution: 2}
-  consensus:  {calls: 4, caution: 1, agreement: 1}
-  deep:       {calls: 8, caution: 0, agreement: 1}
-
-# Learn local profile and price adjustments from paired out-of-fold differences.
-adaptive: {anchor: consensus, shift_octaves: 0.5, uncertainty: 1.0}
-
-# Larger weights give cost more priority. The selector uses only training outcomes.
-preferences:
-  economy: 0.60
-  balanced: 0.40
-  quality: 0.20
-default: balanced
+# Include the independent comparison catalogue in frontier.yaml.
+include_frontier: true

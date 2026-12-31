@@ -370,7 +370,7 @@ wheels = [
 
 [[package]]
 name = "oilrouter"
-version = "36.0.1"
+version = "40.0.0"
 source = { virtual = "." }
 dependencies = [
     { name = "httpx" },

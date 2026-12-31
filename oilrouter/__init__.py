@@ -1,6 +1,6 @@
 """OILRouter public interface."""
 
-__version__ = "36.0.1"
+__version__ = "40.0.0"
 __all__ = ["Router"]
 
 
